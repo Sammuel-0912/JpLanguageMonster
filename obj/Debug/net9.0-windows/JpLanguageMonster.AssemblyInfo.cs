@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JpLanguageMonster")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f79a9dd2c1212c0a4f1bcd94ffe0751d875819c3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d474b7b26288f1ecdf144d466a1ce3519c2f09bd")]
 [assembly: System.Reflection.AssemblyProductAttribute("JpLanguageMonster")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JpLanguageMonster")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
