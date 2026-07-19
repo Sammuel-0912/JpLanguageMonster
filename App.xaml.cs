@@ -38,6 +38,8 @@ public partial class App : Application
         services.AddTransient<FlashCardViewModel>(); // 🎯 註冊閃卡大腦
         services.AddTransient<SpeedChallengeViewModel>(); // 🎯 註冊挑戰大腦！
         services.AddTransient<DashboardViewModel>(); // 🎯 登記統計大腦
+        services.AddTransient<WordManagerViewModel>(); // 🎯 登記單字管理大腦
+        services.AddTransient<WordFlashCardViewModel>(); // 🎯 登記單字閃卡大腦
         services.AddSingleton<MainWindow>();
 
         ServiceProvider = services.BuildServiceProvider();

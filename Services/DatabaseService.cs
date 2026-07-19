@@ -35,6 +35,17 @@ namespace JpLanguageMonster.Services
                         IsCorrect INTEGER NOT NULL, -- SQLite 沒有布林值，0代表偽，1代表真
                         AnsweredAt TEXT NOT NULL
                     );";
+
+                // 🎯 3. 【新加的】JpWords 單字與慣用語資料表
+                var createWordsTable = @"
+                    CREATE TABLE IF NOT EXISTS JpWords (
+                        Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        Word TEXT NOT NULL,
+                        Reading TEXT NOT NULL,
+                        Meaning TEXT NOT NULL,
+                        IsIdiom INTEGER NOT NULL, -- 0 = 單字, 1 = 慣用語
+                        CreatedAt TEXT NOT NULL
+                    );";
                 
 
                 using (var command = new SqliteCommand(createTableSql, connection))
@@ -45,6 +56,11 @@ namespace JpLanguageMonster.Services
                 {
                     command.ExecuteNonQuery();
                 }
+                using (var command = new SqliteCommand(createWordsTable, connection))
+                {
+                    command.ExecuteNonQuery();
+                }
+                
             }
         }
 
@@ -172,6 +188,86 @@ namespace JpLanguageMonster.Services
                 }
             }
             return notes;
+        }
+        public void SaveWord(JpWord word)
+        {
+          using (var connection = new SqliteConnection(ConnectionString))
+          {
+            connection.Open();
+            var sql = @"
+                    INSERT INTO JpWords (Word, Reading, Meaning, IsIdiom, CreatedAt)
+                    VALUES ($word, $reading, $meaning, $isIdiom, $date);";
+            
+            using (var command = new SqliteCommand(sql, connection))
+            {
+              command.Parameters.AddWithValue("$word", word.Word);
+              command.Parameters.AddWithValue("$reading", word.Reading);
+              command.Parameters.AddWithValue("$meaning", word.Meaning);
+              command.Parameters.AddWithValue("$isIdiom", word.IsIdiom ? 1 : 0 );
+              command.Parameters.AddWithValue("$date", word.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss"));
+
+              command.ExecuteNonQuery();
+            }
+          }
+        }
+        // 🎯 實作：撈出所有單字筆記 (由新到舊)
+        public List<JpWord> GetAllWords()
+        {
+          var words = new List<JpWord>();
+          using (var connection = new SqliteConnection(ConnectionString))
+          {
+            connection.Open();
+            var sql = "SELECT Id, Word, Reading, Meaning, IsIdiom, CreatedAt FROM JpWords ORDER BY Id DESC;";
+
+            using (var command = new SqliteCommand(sql, connection))
+            using (var reader = command.ExecuteReader())
+            {
+              while (reader.Read())
+              {
+                words.Add(new JpWord
+                {
+                  Id = reader.GetInt32(0),
+                  Word = reader.GetString(1),
+                  Reading = reader.GetString(2),
+                  Meaning = reader.GetString(3),
+                  IsIdiom = reader.GetInt32(4) == 1,
+                  CreatedAt = DateTime.Parse(reader.GetString(5))
+                });
+              }
+            }
+          }
+          return words;
+        }
+        // 🎯 實作：按類型分流撈取 (供未來篩選「只複習慣用語」或「只複習常用漢字」使用)
+        public List<JpWord> GetWordsByType(bool isIdiom)
+        {
+          var words = new List<JpWord>();
+          using (var connection = new SqliteConnection(ConnectionString))
+          {
+            connection.Open();
+            var sql = "SELECT Id, Word, Reading, Meaning, IsIdiom, CreatedAt FROM JpWords WHERE IsIdiom = $isIdiom ORDER BY Id DESC;";
+
+            using (var command = new SqliteCommand(sql, connection))
+            {
+              command.Parameters.AddWithValue("$isIdiom", isIdiom ? 1 : 0);
+              using (var reader = command.ExecuteReader())
+              {
+                while (reader.Read())
+                {
+                  words.Add(new JpWord
+                  {
+                    Id = reader.GetInt32(0),
+                    Word = reader.GetString(1),
+                    Reading = reader.GetString(2),
+                    Meaning = reader.GetString(3),
+                    IsIdiom = reader.GetInt32(4) == 1,
+                    CreatedAt = DateTime.Parse(reader.GetString(5))
+                  });
+                }
+              }
+            }
+          }
+          return words;
         }
     }
 }

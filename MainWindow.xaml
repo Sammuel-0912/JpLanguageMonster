@@ -26,6 +26,12 @@
         <DataTemplate DataType="{x:Type viewmodels:DashboardViewModel}">
         <views:DashboardView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:WordManagerViewModel}">
+        <views:WordManagerView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:WordFlashCardViewModel}">
+        <views:WordFlashCardView/>
+        </DataTemplate>
     </Window.Resources>
     <Grid>
         <ContentControl Content="{Binding Navigation.CurrentView}"/>

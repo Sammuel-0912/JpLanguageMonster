@@ -21,7 +21,7 @@
 *.db
 *.db-journal
 *.db-wal
-
+*.sql
 # 4. 作業系統產生的系統雜訊檔案
 Thumbs.db
 ehthumbs.db

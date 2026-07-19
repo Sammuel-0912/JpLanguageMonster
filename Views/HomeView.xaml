@@ -60,6 +60,22 @@
                     FontSize="14"
                     FontWeight="Bold"
                     Foreground="White" />
+                <Button
+                    Margin="5"
+                    Background="#E67E22"
+                    Command="{Binding GoToWordManagerCommand}"
+                    Content="常用單字管理"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    Foreground="White" />
+                <Button
+                    Margin="5"
+                    Background="#E74C3C"
+                    Command="{Binding GoToWordFlashCardCommand}"
+                    Content="單字高效閃卡複習"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    Foreground="White" />
             </UniformGrid>
         </StackPanel>
     </Grid>

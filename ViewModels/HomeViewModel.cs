@@ -21,18 +21,24 @@ namespace JpLanguageMonster.ViewModels
         {
             _navigation.NavigateTo<LessonManagerViewModel>();
         }
-        // 🎯 
+         
         [RelayCommand]
         private void GoToFlashCard() => _navigation.NavigateTo<FlashCardViewModel>();
         // 這裡預留三個空命令，下一章節我們做分頁時再補上跳轉邏輯
 
-        // 🎯
+        
         [RelayCommand]
         private void GoToSpeedChallenge() => _navigation.NavigateTo<SpeedChallengeViewModel>();
         
         //跳轉到儀表板頁面
         [RelayCommand]
         private void GoToDashboard() => _navigation.NavigateTo<DashboardViewModel>();
+
+        [RelayCommand]
+        private void GoToWordManager() => _navigation.NavigateTo<WordManagerViewModel>();
+
+        [RelayCommand]
+        private void GoToWordFlashCard() => _navigation.NavigateTo<WordFlashCardViewModel>();
 
     }
 }
