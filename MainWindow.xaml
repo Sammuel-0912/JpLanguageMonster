@@ -1,0 +1,33 @@
+﻿<Window x:Class="JpLanguageMonster.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:viewmodels="clr-namespace:JpLanguageMonster.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:JpLanguageMonster"
+        mc:Ignorable="d"
+        xmlns:views="clr-namespace:JpLanguageMonster.Views"
+        Title="Cafetalk 日語學習怪獸" Height="500" Width="700"
+        WindowStartupLocation="CenterScreen"
+        >
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type viewmodels:HomeViewModel}">
+            <views:HomeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:LessonManagerViewModel}">
+            <views:LessonManagerView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:FlashCardViewModel}">
+        <views:FlashCardView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:SpeedChallengeViewModel}">
+        <views:SpeedChallengeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewmodels:DashboardViewModel}">
+        <views:DashboardView/>
+        </DataTemplate>
+    </Window.Resources>
+    <Grid>
+        <ContentControl Content="{Binding Navigation.CurrentView}"/>
+    </Grid>
+</Window>

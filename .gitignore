@@ -1,0 +1,32 @@
+# .gitignore for JpLanguageMonster (WPF / .NET Project)
+
+# 1. .NET / Visual Studio / MSBuild 編譯暫存與輸出檔案
+[Ob]j/
+[Bb]in/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+
+# 2. VS Code 專用排除項目 (排除快取，但保留任務與除錯設定)
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# 3. 專案產出的本機資料庫檔案 (關鍵：保護本機私有測試數據不被推上 Git)
+*.db
+*.db-journal
+*.db-wal
+
+# 4. 作業系統產生的系統雜訊檔案
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# 5. 執行期記錄檔
+*.log

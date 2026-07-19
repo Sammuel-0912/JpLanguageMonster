@@ -1,0 +1,94 @@
+# 🦖 日語口說偵錯學習與單字複習怪獸 (JpLanguageMonster)
+
+這是一款專為日語學習者打造的 **WPF 桌面應用程式**。系統結合了製造業品管（IPQC）的「偵錯與根因分析」思維，將日常在線上日語口說課程（如 CafeTalk）中被老師糾正的錯誤句子，進行數位化建檔、閃卡高效複習、限時反射造句挑戰，並利用大數據圖表進行個人學習品管分析。
+
+本專案採用 **.NET (WPF)** 開發，全面貫徹 **MVVM 設計模式** 與 **DI 依賴注入** 架構，具備極高的擴充性與商用軟體雛形。
+
+---
+
+## 🚀 專案核心演進史與功能模組
+
+專案從零到有，歷經五個核心階段的迭代開發，技術管線全線打通：
+
+### 🧱 階段一：現代化 MVVM 骨架與 DI 導航框架
+* **大腦與衣服分離**：捨棄傳統 WinForms 的後台程式碼（Code-Behind）混亂寫法，導入微軟官方推薦的 `CommunityToolkit.Mvvm`，利用 `[ObservableProperty]` 與 `[RelayCommand]` 實現高質感的資料雙向綁定。
+* **強型別控制中心**：實作全域導航服務 `NavigationService`，利用 .NET 核心的 **Dependency Injection (DI)** 依賴注入大總管（`Microsoft.Extensions.DependencyInjection`），完美控制 `HomeView`、`LessonManagerView` 等多個分頁的流暢跳轉，記憶體不殘留。
+
+### 🛢️ 階段二：工廠品管式 SQLite 偵錯管理 (MES 資料庫思維)
+* **無聲持久化儲存**：串接輕量級資料庫 `Microsoft.Data.Sqlite`，程式啟動時自動偵測並初始化資料表，無縫儲存學習筆記。
+* **品管三階段欄位**：
+  * `WrongSentence`（錯誤/不自然句子）：記錄案發現場。
+  * `CorrectSentence`（正確道地日語）：定義黃金標準。
+  * `NoteText`（語法說明/盲點備註）：記錄根因分析（例如省略生硬的「私は」、區分職場白班「日勤」與「～ておきます」的主動態度）。
+* **即時回饋聯動**：結合 WPF 的 `DataGrid` 控制項與 `UpdateSourceTrigger=PropertyChanged` 技術，使用者輸入完畢按下儲存，大腦防線自動防禦空值，並即時刷新右側報表。
+
+### 🎴 階段三：離線 Windows 原生 TTS 語音發音與 BGM 音效解鎖
+* **道地口說朗讀**：引入 Windows 系統底層的語音合成引擎 `System.Speech`，包裝成 `TtsService`。不用聯網、不花 API 額度，即可自動識別作業系統內的日語語音包（如 Haruka / Ichiro），以標準語速朗讀正確句子。
+* **狀態遮蔽翻牌**：在 `FlashCardView` 中，利用雙布林值（`IsFlipButtonVisible` / `IsAnswerVisible`）精準控制 UI 遮蔽元件，打造「看錯句思考 ➔ 點擊翻牌 ➔ 跳出正確答案並自動撥音」的高效閃卡系統。
+* **全域非同步 BGM**：利用 `System.Windows.Media.MediaPlayer` 打造 `AudioService`，實現一開機即非同步播放高質感背景音樂，並透過 `MediaEnded` 事件監聽達成無限循環播放，讓學習環境更具沉浸感。
+
+### ⚡ 階段四：10 秒時鐘 DispatcherTimer 限時造句挑戰
+* **UI 執行緒計時器**：利用 WPF 的 `DispatcherTimer` 打造高緊張感的計時器模組，從 10 秒開始每秒 Tick 倒數，完美防止 UI 執行緒卡死。
+* **隨機抽題與自動結算**：從 SQLite 中隨機抽選魔王考題，玩家必須在時間內盲打拼湊出正確日語。時間到或送出時，系統自動進行字串去空格精準比對，結算勝負並即時觸發 TTS 自動正音朗讀。
+
+### 📈 階段五：SkiaSharp 驅動——學習品管數據儀表板 (Dashboard)
+* **高級 SQL 數據提煉**：
+  * 利用 `INNER JOIN`、`GROUP BY` 與 `LIMIT 3` 聚合語法，從挑戰紀錄表（`ChallengeLogs`）中提煉出「答錯率最高魔王題 Top 3」。
+  * 利用 SQLite 的 `date()` 函數，完成時間序列分析，計算出「近 7 日口說造句準確度趨勢線」。
+* **解決 CJK 字型缺失（Tofu）**：克服跨平台 2D 繪圖庫 `LiveCharts2` 與 `SkiaSharp` 在 Windows 上無法識別中日韓漢字的經典方塊亂碼 Bug。透過將字型樣式強行注入控制項的 `LabelsPaint` 與 `TooltipTextPaint`，成功讓日文假名、漢字與懸浮提示框（Tooltip）在圖表上流暢、精美地顯現。
+
+---
+
+## 🛠️ 專案技術棧 (Tech Stack)
+
+* **開發環境**：Windows 11 (WSL2 / Ubuntu 輔助), VS Code
+* **框架與語言**：.NET 8.0 / 9.0 (WPF), C#, XAML
+* **核心套件**：
+  * `CommunityToolkit.Mvvm` (MVVM 模式核心)
+  * `Microsoft.Extensions.DependencyInjection` (依賴注入服務)
+  * `Microsoft.Data.Sqlite` (SQLite 資料庫驅動)
+  * `System.Speech` (Windows 原生語音合成 TTS)
+  * `LiveChartsCore.SkiaSharpView.WPF` (Skia 渲染高質感動態圖表)
+
+---
+
+## 🗂️ 專案目錄結構
+
+```text
+JpLanguageMonster/
+│
+├── Models/                     # 資料模型層 (Data Models)
+│   ├── JpNote.cs               # 錯題筆記主模型
+│   ├── ChallengeLog.cs         # 答題歷史紀錄模型
+│   └── MonsterColumnData.cs    # 圖表專用臨時聚合結構
+│
+├── ViewModels/                 # 大腦控制器層 (ViewModels)
+│   ├── MainViewModel.cs        # 視窗外殼大腦 (導航掛載點)
+│   ├── HomeViewModel.cs        # 首頁控制大腦
+│   ├── LessonManagerViewModel.cs# 筆記管理大腦
+│   ├── FlashCardViewModel.cs   # 閃卡複習大腦
+│   ├── SpeedChallengeViewModel.cs# 限時造句大腦
+│   └── DashboardViewModel.cs   # 統計畫布大腦 (圖表驅動)
+│
+├── Views/                      # 衣服介面層 (XAML Views)
+│   ├── MainWindow.xaml (.cs)   # 應用程式主外殼
+│   ├── HomeView.xaml (.cs)     # 首頁 UI
+│   ├── LessonManagerView.xaml  # 筆記管理報表 UI
+│   ├── FlashCardView.xaml      # 閃卡遮蔽 UI
+│   ├── SpeedChallengeView.xaml # 倒數計時挑戰 UI
+│   └── DashboardView.xaml      # 數據儀表板 UI
+│
+├── Services/                   # 核心全域服務層 (Services)
+│   ├── INavigationService.cs   # 導航介面
+│   ├── NavigationService.cs    # 導航實作
+│   ├── IDatabaseService.cs     # SQLite 介面
+│   ├── DatabaseService.cs      # SQLite 複雜 SQL 實作
+│   ├── ITtsService.cs          # 日語語音介面
+│   ├── TtsService.cs           # 原生 TTS 實作
+│   ├── IAudioService.cs        # BGM 音效介面
+│   └── AudioService.cs         # MediaPlayer 循環播放實作
+│
+├── Assets/                     # 靜態資源資料夾
+│   └── bgm.mp3                 # 背景音樂檔案
+│
+└── JpLanguageMonster.csproj    # 專案設定檔 (內含 None Update 資源打包設定)

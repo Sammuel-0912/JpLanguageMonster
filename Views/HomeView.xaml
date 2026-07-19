@@ -1,0 +1,66 @@
+<UserControl
+    x:Class="JpLanguageMonster.Views.HomeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="450"
+    d:DesignWidth="600"
+    mc:Ignorable="d">
+
+    <Grid Background="#F5F5F7">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock
+                HorizontalAlignment="Center"
+                FontSize="28"
+                FontWeight="Bold"
+                Foreground="#333333"
+                Text="🇯🇵 日語口說與單字複習怪獸" />
+
+            <TextBlock
+                Margin="0,0,0,20"
+                HorizontalAlignment="Center"
+                FontSize="14"
+                Foreground="#666666"
+                Text="今日事，今日畢！準備好練習日語了嗎？" />
+
+            <UniformGrid
+                Width="500"
+                Height="80"
+                Columns="3">
+                <Button
+                    Margin="5"
+                    Background="#4A90E2"
+                    Command="{Binding GoToLessonManagerCommand}"
+                    Content="筆記偵錯管理"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    Foreground="White" />
+                <Button
+                    Margin="5"
+                    Background="#50E3C2"
+                    Command="{Binding GoToFlashCardCommand}"
+                    Content="閃卡單字複習"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    Foreground="White" />
+                <Button
+                    Margin="5"
+                    Background="#FF5A5F"
+                    Command="{Binding GoToSpeedChallengeCommand}"
+                    Content="造句速度挑戰"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    Foreground="White" />
+                <Button
+                    Margin="5"
+                    Background="#9B59B6"
+                    Command="{Binding GoToDashboardCommand}"
+                    Content="學習品管數據分析"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    Foreground="White" />
+            </UniformGrid>
+        </StackPanel>
+    </Grid>
+</UserControl>
