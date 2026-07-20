@@ -1,7 +1,7 @@
 # .gitignore for JpLanguageMonster (WPF / .NET Project)
 
 # 1. .NET / Visual Studio / MSBuild 編譯暫存與輸出檔案
-[Ob]j/
+[Oo]bj/
 [Bb]in/
 *.suo
 *.user

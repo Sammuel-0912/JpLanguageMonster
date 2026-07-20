@@ -37,6 +37,15 @@
   * 利用 SQLite 的 `date()` 函數，完成時間序列分析，計算出「近 7 日口說造句準確度趨勢線」。
 * **解決 CJK 字型缺失（Tofu）**：克服跨平台 2D 繪圖庫 `LiveCharts2` 與 `SkiaSharp` 在 Windows 上無法識別中日韓漢字的經典方塊亂碼 Bug。透過將字型樣式強行注入控制項的 `LabelsPaint` 與 `TooltipTextPaint`，成功讓日文假名、漢字與懸浮提示框（Tooltip）在圖表上流暢、精美地顯現。
 
+### 🎴 階段六：單字與慣用語資料庫——建檔管理與批次 CSV 匯入
+* **雙型別字彙庫**：擴充 SQLite，新增 `JpWords` 資料表，以 `IsIdiom` 布林欄位區分「📝 一般常用單字」與「🎴 慣用語／諺語」，並在 `JpWord` 模型上提供 `TypeLabel` 唯讀屬性，讓 `DataGrid` 免用 Converter 即可直接綁定顯示類型標籤。
+* **手動建檔與防呆**：`WordManagerView` 提供漢字、假名讀音、中文意思與型別勾選的表單，儲存前防禦空值，成功後即時刷新右側 `ObservableCollection` 報表並自動清空輸入框。
+* **一鍵 CSV 職人匯入**：透過 Windows 原生 `OpenFileDialog` 搭配 `StreamReader`（指定 `UTF-8` 避免中日文亂碼）批次讀入單字表，自動跳過標題列、逗號切欄、空值略過；並內建智能分類邏輯（字長 ≥ 5 或含「比喻／諺語」關鍵字自動判定為慣用語），假名漏填時以漢字頂替，匯入完成彈出品管報告 MessageBox。
+
+### 🔊 階段七：單字閃卡複習——中文提示反查日語 + 自動正音
+* **反向記憶閃卡**：`WordFlashCardView` 沿用階段三的雙布林遮蔽翻牌機制，打造「先看中文意思 ➔ 翻牌顯示漢字與假名 ➔ 自動 TTS 朗讀」的單字複習流程，並以 `NextCard` 命令循環輪播整個字彙庫。
+* **踩雷修正紀錄**：修復導覽到單字閃卡頁時因 XAML 引用未定義的 `StaticResource`（`DropShadow` 效果與隱式 Button 樣式 `BasedOn`）而拋出 `XamlParseException` 導致整支程式閃退的問題，改用 inline `DropShadowEffect` 與純 `Style TargetType`。
+
 ---
 
 ## 🛠️ 專案技術棧 (Tech Stack)
@@ -60,6 +69,7 @@ JpLanguageMonster/
 ├── Models/                     # 資料模型層 (Data Models)
 │   ├── JpNote.cs               # 錯題筆記主模型
 │   ├── ChallengeLog.cs         # 答題歷史紀錄模型
+│   ├── JpWord.cs               # 單字/慣用語模型 (含 TypeLabel 顯示屬性)
 │   └── MonsterColumnData.cs    # 圖表專用臨時聚合結構
 │
 ├── ViewModels/                 # 大腦控制器層 (ViewModels)
@@ -68,7 +78,9 @@ JpLanguageMonster/
 │   ├── LessonManagerViewModel.cs# 筆記管理大腦
 │   ├── FlashCardViewModel.cs   # 閃卡複習大腦
 │   ├── SpeedChallengeViewModel.cs# 限時造句大腦
-│   └── DashboardViewModel.cs   # 統計畫布大腦 (圖表驅動)
+│   ├── DashboardViewModel.cs   # 統計畫布大腦 (圖表驅動)
+│   ├── WordManagerViewModel.cs # 單字管理大腦 (建檔 + CSV 匯入)
+│   └── WordFlashCardViewModel.cs# 單字閃卡複習大腦
 │
 ├── Views/                      # 衣服介面層 (XAML Views)
 │   ├── MainWindow.xaml (.cs)   # 應用程式主外殼
@@ -76,7 +88,9 @@ JpLanguageMonster/
 │   ├── LessonManagerView.xaml  # 筆記管理報表 UI
 │   ├── FlashCardView.xaml      # 閃卡遮蔽 UI
 │   ├── SpeedChallengeView.xaml # 倒數計時挑戰 UI
-│   └── DashboardView.xaml      # 數據儀表板 UI
+│   ├── DashboardView.xaml      # 數據儀表板 UI
+│   ├── WordManagerView.xaml    # 單字管理表單 + 匯入 UI
+│   └── WordFlashCardView.xaml  # 單字閃卡複習 UI
 │
 ├── Services/                   # 核心全域服務層 (Services)
 │   ├── INavigationService.cs   # 導航介面
@@ -92,3 +106,4 @@ JpLanguageMonster/
 │   └── bgm.mp3                 # 背景音樂檔案
 │
 └── JpLanguageMonster.csproj    # 專案設定檔 (內含 None Update 資源打包設定)
+```
