@@ -20,6 +20,9 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // 🔒 開機第一步：載入 .env，把 GEMINI_API_KEY 等私密設定灌進環境變數
+        EnvLoader.Load();
+
         var services = new ServiceCollection();
 
         // 🎯 【新加的】1. 註冊資料庫服務為 Singleton (全域單例)
@@ -40,6 +43,8 @@ public partial class App : Application
         services.AddTransient<DashboardViewModel>(); // 🎯 登記統計大腦
         services.AddTransient<WordManagerViewModel>(); // 🎯 登記單字管理大腦
         services.AddTransient<WordFlashCardViewModel>(); // 🎯 登記單字閃卡大腦
+        // 🎯 註冊 AI 助教服務
+        services.AddSingleton<IAiAssistantService, GeminiAiService>();
         services.AddSingleton<MainWindow>();
 
         ServiceProvider = services.BuildServiceProvider();

@@ -10,6 +10,7 @@ namespace JpLanguageMonster.ViewModels
     {
         private readonly IDatabaseService _databaseService;
         private readonly INavigationService _navigation;
+        private readonly IAiAssistantService _aiService;
 
         // 1. 表單輸入欄位
         [ObservableProperty]
@@ -24,11 +25,16 @@ namespace JpLanguageMonster.ViewModels
         // 2. 筆記清單集合 (當這個集合新增東西時，UI 的 DataGrid 會自動長出新的一列)
         public ObservableCollection<JpNote> Notes {get; } = new();
 
-        // 透過 DI 注入資料庫服務與導航服務
-        public LessonManagerViewModel(IDatabaseService databaseService, INavigationService navigation)
+        // 目前在 DataGrid 選中的錯題 (供 AI 診斷使用)
+        [ObservableProperty]
+        private JpNote? _selectedNote;
+
+        // 透過 DI 注入資料庫服務、導航服務與 AI 助教服務
+        public LessonManagerViewModel(IDatabaseService databaseService, INavigationService navigation, IAiAssistantService aiService)
         {
             _databaseService = databaseService;
             _navigation = navigation;
+            _aiService = aiService;
 
             // 啟動時自動載入歷史筆記
             LoadNotes();
@@ -73,6 +79,36 @@ namespace JpLanguageMonster.ViewModels
         private void GoToHome()
         {
             _navigation.NavigateTo<HomeViewModel>();
+        }
+
+        [ObservableProperty]
+        private string _aiExplanation = string.Empty;
+
+        [ObservableProperty]
+        private bool _isAiLoading = false;
+
+        [RelayCommand]
+        private async Task AskAiAssistant(JpNote note)
+        {
+            // 如果沒有選中任何筆記，或目前選中的筆記無效，就直接返回
+            var targetNote = note;
+            if (targetNote == null)
+            {
+                AiExplanation = "⚠️ 請先在右側表格中點選一筆要診斷的錯題！";
+                return;
+            }
+            
+
+            IsAiLoading = true;
+            AiExplanation = "🤖 AI 助教正在思考並分析文法盲點中...";
+
+            // 呼叫 Gemini API
+            AiExplanation = await _aiService.ExplainGrammarAsync(
+                targetNote.WrongSentence,
+                targetNote.CorrectSentence,
+                targetNote.NoteText
+            );
+            IsAiLoading = false;
         }
     }
 }

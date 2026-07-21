@@ -30,3 +30,7 @@ Desktop.ini
 
 # 5. 執行期記錄檔
 *.log
+
+# 6. 環境變數與私密金鑰 (保留 .env.example 範本供他人參考)
+.env
+!.env.example
