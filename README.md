@@ -46,6 +46,13 @@
 * **反向記憶閃卡**：`WordFlashCardView` 沿用階段三的雙布林遮蔽翻牌機制，打造「先看中文意思 ➔ 翻牌顯示漢字與假名 ➔ 自動 TTS 朗讀」的單字複習流程，並以 `NextCard` 命令循環輪播整個字彙庫。
 * **踩雷修正紀錄**：修復導覽到單字閃卡頁時因 XAML 引用未定義的 `StaticResource`（`DropShadow` 效果與隱式 Button 樣式 `BasedOn`）而拋出 `XamlParseException` 導致整支程式閃退的問題，改用 inline `DropShadowEffect` 與純 `Style TargetType`。
 
+### 🤖 階段八：Gemini AI 助教——雲端文法盲點診斷與金鑰安全治理
+* **雲端 LLM 串接**：新增 `IAiAssistantService` 介面與 `GeminiAiService` 實作，透過 `HttpClient` 以 `System.Text.Json` 組裝請求，非同步呼叫 Google **Gemini 2.5 Flash** 的 `generateContent` REST API。使用者於 `LessonManagerView` 選取任一錯題，AI 即以專屬 System Prompt（提示詞工程）回傳 150 字內的繁體中文文法解析與道地例句。
+* **MVVM 非同步指令**：以 `[RelayCommand]` 產生的 `AskAiAssistantCommand` 搭配 `async Task`，並將 `DataGrid` 的 `SelectedItem` 雙向綁定至 `SelectedNote`，把選中的錯題當 `CommandParameter` 精準送進 AI。
+* **透明化錯誤診斷**：捨棄籠統的 `EnsureSuccessStatusCode`，改為主動讀取 Google 回傳的錯誤 JSON 與 HTTP 狀態碼直接顯示於畫面，並內建 Key 格式預檢（`AIza` 開頭），可快速定位 `API_KEY_INVALID`、`404 model not found` 等問題。
+* **踩雷修正紀錄**：修復因 ViewModel 存在**兩個建構子**、DI 容器挑到未初始化 `_databaseService` / `_navigation` 的版本，導致 Lesson Manager 一操作即 `NullReferenceException` 閃退的問題——合併為單一建構子並補齊相依注入。
+* **金鑰安全治理**：實作零套件的 `.env` 讀取器 `EnvLoader`，開機於 `App.OnStartup` 將 `GEMINI_API_KEY` 灌入處理程序環境變數，程式碼不再硬編碼金鑰。同步以 `.gitignore` 排除 `.env`、保留 `.env.example` 範本，並確認 git 歷史零殘留，達成憑證與原始碼分離。
+
 ---
 
 ## 🛠️ 專案技術棧 (Tech Stack)
@@ -58,6 +65,24 @@
   * `Microsoft.Data.Sqlite` (SQLite 資料庫驅動)
   * `System.Speech` (Windows 原生語音合成 TTS)
   * `LiveChartsCore.SkiaSharpView.WPF` (Skia 渲染高質感動態圖表)
+  * `System.Net.Http` + `System.Text.Json` (串接 Gemini AI REST API)
+* **雲端 AI**：Google Gemini 2.5 Flash (`generativelanguage` API，透過 `.env` 環境變數管理金鑰)
+
+---
+
+## 🔑 環境設定 (啟用 Gemini AI 助教)
+
+AI 盲點診斷功能需要一把 Google Gemini API 金鑰，並透過 `.env` 檔案讀取（不會寫進原始碼）：
+
+1. 前往 [Google AI Studio](https://aistudio.google.com/app/apikey) 建立「`AIza`」開頭的 API 金鑰。
+2. 將專案根目錄的 `.env.example` 複製一份為 `.env`。
+3. 編輯 `.env`，把金鑰填入：
+   ```dotenv
+   GEMINI_API_KEY=AIza你的金鑰
+   ```
+4. 直接執行程式即可。`EnvLoader` 會在開機時自動載入，`.env` 已被 `.gitignore` 排除，不會外洩。
+
+> 💡 若未設定金鑰，其餘功能（筆記、閃卡、挑戰、儀表板）皆可正常使用，僅 AI 診斷會顯示提示訊息。
 
 ---
 
@@ -100,10 +125,16 @@ JpLanguageMonster/
 │   ├── ITtsService.cs          # 日語語音介面
 │   ├── TtsService.cs           # 原生 TTS 實作
 │   ├── IAudioService.cs        # BGM 音效介面
-│   └── AudioService.cs         # MediaPlayer 循環播放實作
+│   ├── AudioService.cs         # MediaPlayer 循環播放實作
+│   ├── IAiAssistantService.cs  # AI 助教介面
+│   ├── GeminiAiService.cs      # Gemini 2.5 Flash REST 實作
+│   └── EnvLoader.cs            # .env 環境變數讀取器 (金鑰安全)
 │
 ├── Assets/                     # 靜態資源資料夾
 │   └── bgm.mp3                 # 背景音樂檔案
 │
+├── .env                        # 🔒 本機私密金鑰 (已 gitignore，不進版控)
+├── .env.example                # 環境變數範本 (進版控供他人參考)
+├── .gitignore                  # 版控排除清單 (含 bin/obj/.env 等)
 └── JpLanguageMonster.csproj    # 專案設定檔 (內含 None Update 資源打包設定)
 ```
