@@ -82,6 +82,19 @@
                         Text="{Binding NoteText}"
                         TextAlignment="Center"
                         TextWrapping="Wrap" />
+                    
+                    <Button
+                        Width="140"
+                        Height="35"
+                        HorizontalAlignment="Center"
+                        Background="#2ECC71"
+                        BorderThickness="0"
+                        Command="{Binding NextCardCommand}"
+                        Content="下一張 ➡️"
+                        FontSize="14"
+                        FontWeight="Bold"
+                        Foreground="White" />
+                        
                 </StackPanel>
             </Grid>
         </Border>
